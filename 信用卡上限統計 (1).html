@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="刷卡額度">
+<title>刷卡額度</title>
+<style>
+:root{--bg:#f2f4f1;--surface:#fff;--ink:#17262b;--mute:#69787c;--line:#dde3df;--accent:#1f6f6b;--accent-ink:#fff;--ok:#2f8f5b;--warn:#d9822b;--bad:#cf3f3f;--trk:#e4e9e6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a1d;--surface:#17262b;--ink:#e8efec;--mute:#94a5a8;--line:#27393e;--accent:#4fb3ac;--accent-ink:#0b1517;--ok:#52c283;--warn:#f0a050;--bad:#ef6a6a;--trk:#25383d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a1d;--surface:#17262b;--ink:#e8efec;--mute:#94a5a8;--line:#27393e;--accent:#4fb3ac;--accent-ink:#0b1517;--ok:#52c283;--warn:#f0a050;--bad:#ef6a6a;--trk:#25383d}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 120px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:22px;margin:0;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button.ghost{border-color:transparent;background:transparent;color:var(--mute)}
+.total{background:var(--ink);color:var(--bg);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.total small{display:block;opacity:.7;font-size:13px}
+.total b{font-size:clamp(15px,4.2vw,26px);font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;--c:var(--ok)}
+.card.warn{--c:var(--warn)}.card.bad{--c:var(--bad)}
+.card h2{font-size:17px;margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 span{color:var(--c);font-variant-numeric:tabular-nums;font-size:15px}
+.gauge{display:block;width:100%;max-width:260px;margin:6px auto 0}
+.trk,.val{fill:none;stroke-width:11;stroke-linecap:round}
+.trk{stroke:var(--trk)}.val{stroke:var(--c);transition:stroke-dasharray .5s}
+.gauge text{fill:var(--c);font-size:24px;font-weight:800;text-anchor:middle;font-variant-numeric:tabular-nums}
+.rem{text-align:center;margin-top:-4px}
+.rem b{font-size:24px;color:var(--c);font-variant-numeric:tabular-nums}
+.rem div{color:var(--mute);font-size:14px}
+.rem div.yen{color:var(--c);font-size:18px;font-weight:700;margin-bottom:2px}
+.pc{text-align:center;font-weight:800;font-size:36px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums;margin:0 0 10px}
+.pc small{font-size:.5em;font-weight:700;margin-left:2px}
+.fb{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;text-decoration:none;font-size:18px;margin-left:10px;background:var(--bg)}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.acts button{flex:1;padding:8px;font-size:14px}
+.list{margin-top:12px;border-top:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row .d{color:var(--mute);font-size:13px;width:44px;flex:none}
+.row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.row .a{font-variant-numeric:tabular-nums;font-weight:600}
+.row.s{opacity:.5}
+.row button{min-height:32px;padding:2px 8px;font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:48px 16px;background:var(--surface);border:1px dashed var(--line);border-radius:16px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 40%);display:flex;justify-content:center;pointer-events:none}
+.bar button{pointer-events:auto;width:100%;max-width:520px;min-height:54px;font-size:18px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--surface);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
+@media (min-width:640px){.ov{align-items:center}.sheet{border-radius:20px}}
+.sheet h3{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:120px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.btns{display:flex;gap:8px;margin-top:16px}.btns button{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;z-index:30;display:flex;gap:12px;align-items:center;max-width:92%}
+.toast button{min-height:30px;padding:2px 10px;background:transparent;color:inherit;border-color:currentColor}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <header><h1><button class="ghost" id="ttl" data-act="title" style="font:inherit;font-weight:700;color:var(--ink);padding:0 8px 0 0"></button></h1><div><button class="ghost" data-act="cardnew">新增信用卡</button><button class="ghost" data-act="rate">匯率</button><button class="ghost" data-act="data">備份</button></div></header>
+  <div id="app"></div>
+</main>
+<div class="bar"><button class="primary" data-act="add">＋ 記一筆消費</button></div>
+<div id="layer"></div>
+<script>
+const K='card-tracker-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'NT$'+Math.round(n).toLocaleString('en-US');
+const jp=n=>'¥'+Math.round(n).toLocaleString('en-US');
+const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S=load(),open={},hist={},undoIds=null,tt;
+function load(){try{const r=localStorage.getItem(K);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.cards)&&Array.isArray(d.expenses)){d.rate=d.rate>0?d.rate:0.2;return d}}}catch(e){}return{cards:[],expenses:[],last:null,rate:0.2}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('無法儲存，請先備份資料')}}
+const byName=()=>[...S.cards].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant-TW',{numeric:true}));
+const twd=e=>e.cur==='JPY'?e.amount*S.rate:e.amount;
+const used=id=>S.expenses.filter(e=>e.cardId===id&&!e.settled).reduce((a,e)=>a+twd(e),0);
+const pct=(u,l)=>l>0?u/l*100:(u>0?100:0);
+const lvl=p=>p>=90?'bad':p>=70?'warn':'';
+function render(){
+  const app=$('#app'),tt0=S.title||'刷卡額度';$('#ttl').innerHTML=esc(tt0)+' <span style="color:var(--mute);font-size:14px;font-weight:400">✎</span>';document.title=tt0;
+  if(!S.cards.length){app.innerHTML='<div class="empty">還沒有信用卡。<br>先新增一張，設定名稱和你想控管的額度上限。<br><br><button class="primary" data-act="cardnew">新增信用卡</button></div>';return}
+  const tl=S.cards.reduce((a,c)=>a+c.limit,0),tu=S.cards.reduce((a,c)=>a+used(c.id),0),tr=tl-tu;
+  let h='<div class="total"><div><small>總額度</small><b>'+money(tl)+'</b></div><div><small>已用</small><b>'+money(tu)+'</b></div><div><small>'+(tr<0?'超出':'剩餘')+'</small><b>'+money(Math.abs(tr))+'</b><small>≈ '+jp(Math.abs(tr)/S.rate)+'</small></div></div><p class="note" style="margin:-6px 0 14px">匯率：1 日圓 = '+S.rate+' 台幣 <button class="ghost" style="min-height:32px;padding:2px 8px" data-act="rate">修改</button></p><div class="grid">';
+  for(const c of byName()){
+    const u=used(c.id),p=pct(u,c.limit),rem=c.limit-u,all=S.expenses.filter(e=>e.cardId===c.id).sort((a,b)=>(b.date+' '+(b.time||'')).localeCompare(a.date+' '+(a.time||''))||b.id.localeCompare(a.id));
+    const act=all.filter(e=>!e.settled),done=all.length-act.length,rows=hist[c.id]?all:act;
+    h+='<section class="card '+lvl(p)+'"><h2>'+esc(c.name)+'<span style="display:flex;align-items:center">'+(/^https?:\/\//i.test(c.url||'')?'<a class="fb" href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer" aria-label="回饋資訊" title="回饋資訊">🎁</a>':'')+'</span></h2>'+
+    '<svg class="gauge" viewBox="0 0 120 68" role="img" aria-label="已使用 '+Math.round(p)+'%"><path class="trk" pathLength="100" d="M10 60A50 50 0 0 1 110 60"/><path class="val" pathLength="100" style="stroke-dasharray:'+Math.min(p,100).toFixed(1)+' 100" d="M10 60A50 50 0 0 1 110 60"/><text x="60" y="56">'+Math.round(p)+'<tspan font-size="13" font-weight="700">%</tspan></text></svg>'+
+    '<div class="rem"><b>'+(rem<0?'超出 ':'剩餘 ')+money(Math.abs(rem))+'</b><div class="yen">≈ '+jp(Math.abs(rem)/S.rate)+'</div><div>已用 '+money(u)+' ／ 上限 '+money(c.limit)+'</div></div>'+
+    '<div class="acts"><button data-act="add" data-id="'+c.id+'">記一筆</button><button data-act="list" data-id="'+c.id+'">明細 '+act.length+'</button><button data-act="cardedit" data-id="'+c.id+'">設定</button></div>';
+    if(open[c.id]){h+='<div class="list">'+(rows.length?rows.map(e=>'<div class="row'+(e.settled?' s':'')+'"><span class="d">'+e.date.slice(5).replace('-','/')+(e.time?'<br>'+e.time:'')+'</span><span class="n">'+esc(e.note||'')+(e.settled?' (已結算)':'')+'</span><span class="a" style="text-align:right">'+(e.cur==='JPY'?jp(e.amount)+'<br><small style="font-weight:400;color:var(--mute)">≈ '+money(twd(e))+'</small>':money(e.amount))+'</span><button class="ghost" data-act="edit" data-id="'+e.id+'">編輯</button><button class="ghost" data-act="del" data-id="'+e.id+'">刪除</button></div>').join(''):'<p class="note">目前沒有未結算的消費。</p>');
+      if(done)h+='<button class="ghost" data-act="hist" data-id="'+c.id+'">'+(hist[c.id]?'隱藏已結算':'顯示已結算 '+done+' 筆')+'</button>';h+='</div>'}
+    h+='</section>'}
+  app.innerHTML=h+'</div>'}
+function sheet(html){$('#layer').innerHTML='<div class="ov" data-act="close"><div class="sheet" role="dialog">'+html+'</div></div>';const f=$('#layer input,#layer select');if(f&&matchMedia('(hover:hover)').matches)f.focus()}
+const close=()=>{$('#layer').innerHTML=''};
+function toast(msg,undo){clearTimeout(tt);document.querySelectorAll('.toast').forEach(t=>t.remove());const d=document.createElement('div');d.className='toast';d.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button data-act="undo">復原</button>':'');document.body.appendChild(d);tt=setTimeout(()=>{d.remove();undoIds=null},undo?9000:3000)}
+function addForm(cardId){
+  if(!S.cards.length){toast('請先新增一張信用卡');return cardForm()}
+  const sel=cardId||(S.cards.some(c=>c.id===S.last)?S.last:S.cards[0].id);
+  sheet('<h3>記一筆消費</h3><label>信用卡</label><select id="f-card">'+byName().map(c=>'<option value="'+c.id+'"'+(c.id===sel?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select><label>幣別</label><select id="f-cur"><option value="TWD"'+(S.lastCur!=='JPY'?' selected':'')+'>台幣 TWD</option><option value="JPY"'+(S.lastCur==='JPY'?' selected':'')+'>日圓 JPY</option></select><label>金額</label><input id="f-amt" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><p class="note" id="f-hint"></p><label>備註（可不填）</label><input id="f-note" type="text" autocomplete="off"><label>日期</label><input id="f-date" type="date" value="'+today()+'"><label>時間（時：分）</label><input id="f-time" type="time" value="'+nowT()+'"><div class="btns"><button data-act="close">取消</button><button class="primary" data-act="saveexp">儲存</button></div>');
+  const a=$('#f-amt');if(a)a.focus()}
+function cardForm(id){
+  const c=S.cards.find(x=>x.id===id)||{name:'',limit:''};
+  sheet('<h3>'+(id?'信用卡設定':'新增信用卡')+'</h3><label>名稱</label><input id="c-name" type="text" value="'+esc(c.name)+'" placeholder="例如：玉山 Pi 卡" autocomplete="off"><label>額度上限（可填自訂的預算上限）</label><input id="c-limit" type="text" inputmode="decimal" value="'+c.limit+'" placeholder="例如：50000" autocomplete="off"><label>回饋資訊網址（可不填）</label><input id="c-url" type="url" inputmode="url" value="'+esc(c.url||'')+'" placeholder="https://" autocomplete="off"><p class="note">請勿輸入卡號、有效期限或安全碼。</p><div class="btns"><button data-act="close">取消</button><button class="primary" data-act="savecard" data-id="'+(id||'')+'">儲存</button></div>'+(id?'<div class="btns"><button class="danger" data-act="cardrm" data-id="'+id+'">刪除這張卡與其消費紀錄</button></div>':''))}
+function dataForm(){
+  sheet('<h3>備份與還原</h3><p class="note">資料只存在這台裝置的瀏覽器。iPhone 與 Mac 各自獨立。請定期複製備份，貼到「備忘錄」或檔案裡保存。</p><label>備份內容</label><textarea id="d-box" readonly>'+esc(JSON.stringify(S))+'</textarea><div class="btns"><button class="primary" data-act="copy">複製備份</button></div><label>還原：貼上先前的備份（會取代目前資料）</label><textarea id="d-in" placeholder="貼上備份內容"></textarea><div class="btns"><button data-act="close">關閉</button><button class="danger" data-act="import">還原</button></div><label>清除資料（建議先複製備份）</label><div class="btns"><button class="danger" data-act="clr1">清除消費紀錄</button><button class="danger" data-act="clr2">清除全部</button></div>')}
+function confirmBox(msg,act,id,label){sheet('<h3>'+esc(msg)+'</h3><div class="btns"><button data-act="close">取消</button><button class="danger" data-act="'+act+'" data-id="'+(id||'')+'">'+label+'</button></div>')}
+function editForm(id){const e=S.expenses.find(x=>x.id===id);if(!e)return;sheet('<h3>編輯消費</h3><label>信用卡</label><select id="f-card">'+byName().map(c=>'<option value="'+c.id+'"'+(c.id===e.cardId?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select><label>幣別</label><select id="f-cur"><option value="TWD"'+(e.cur!=='JPY'?' selected':'')+'>台幣 TWD</option><option value="JPY"'+(e.cur==='JPY'?' selected':'')+'>日圓 JPY</option></select><label>金額</label><input id="f-amt" type="text" inputmode="decimal" value="'+e.amount+'" autocomplete="off"><p class="note" id="f-hint"></p><label>備註</label><input id="f-note" type="text" value="'+esc(e.note||'')+'" autocomplete="off"><label>日期</label><input id="f-date" type="date" value="'+e.date+'"><label>時間（時：分）</label><input id="f-time" type="time" value="'+(e.time||'')+'"><div class="btns"><button data-act="close">取消</button><button class="primary" data-act="saveedit" data-id="'+id+'">儲存</button></div>')}
+function titleForm(){sheet('<h3>修改標題</h3><label>標題</label><input id="t-val" type="text" maxlength="30" value="'+esc(S.title||'刷卡額度')+'" autocomplete="off"><div class="btns"><button data-act="close">取消</button><button class="primary" data-act="savetitle">儲存</button></div>')}
+function rateForm(){sheet('<h3>日圓換台幣匯率</h3><label>1 日圓 = 幾元台幣</label><input id="r-val" type="text" inputmode="decimal" value="'+S.rate+'" autocomplete="off"><p class="note">日圓消費會依這個匯率換算成台幣，計入額度。修改匯率後，所有未結算的日圓消費都會重新換算。建議填銀行實際結帳的匯率。</p><div class="btns"><button data-act="close">取消</button><button class="primary" data-act="saverate">儲存</button></div>')}
+document.addEventListener('input',e=>{if(e.target.id!=='f-amt'&&e.target.id!=='f-cur')return;const v=num($('#f-amt').value),h=$('#f-hint');if(!(v>0)){h.textContent='';return}h.textContent=$('#f-cur').value==='JPY'?'≈ '+money(v*S.rate)+'（匯率 '+S.rate+'）':'≈ '+jp(v/S.rate)});
+const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:NaN};
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;
+  if(t.classList.contains('ov')&&ev.target!==t)return;
+  const a=t.dataset.act,id=t.dataset.id;
+  if(a==='close')close();
+  else if(a==='add')addForm(id);
+  else if(a==='cardnew')cardForm();
+  else if(a==='cardedit')cardForm(id);
+  else if(a==='data')dataForm();
+  else if(a==='rate')rateForm();
+  else if(a==='edit')editForm(id);
+  else if(a==='saveedit'){const e=S.expenses.find(x=>x.id===id),amt=num($('#f-amt').value);if(!e)return;if(!(amt>0)){$('#f-amt').focus();return toast('請輸入大於 0 的金額')}e.cardId=$('#f-card').value;e.cur=$('#f-cur').value;e.amount=amt;e.note=$('#f-note').value.trim();e.date=$('#f-date').value||e.date;e.time=$('#f-time').value||'';save();close();render();toast('已更新')}
+  else if(a==='clr1')confirmBox('清除所有消費紀錄？信用卡設定會保留。','clr1b','','清除');
+  else if(a==='clr2')confirmBox('清除全部資料？包含信用卡與所有消費紀錄。','clr2b','','全部清除');
+  else if(a==='clr1b'){S.expenses=[];save();close();render();toast('已清除消費紀錄')}
+  else if(a==='clr2b'){S={cards:[],expenses:[],last:null,rate:S.rate,title:S.title};save();close();render();toast('已清除全部資料')}
+  else if(a==='title')titleForm();
+  else if(a==='savetitle'){S.title=$('#t-val').value.trim()||'刷卡額度';save();close();render()}
+  else if(a==='saverate'){const r=num($('#r-val').value);if(!(r>0))return toast('請輸入大於 0 的匯率');S.rate=r;save();close();render();toast('匯率已更新')}
+  else if(a==='list'){open[id]=!open[id];render()}
+  else if(a==='hist'){hist[id]=!hist[id];render()}
+  else if(a==='saveexp'){const amt=num($('#f-amt').value);if(!(amt>0)){$('#f-amt').focus();return toast('請輸入大於 0 的金額')}
+    const cid=$('#f-card').value;const cur=$('#f-cur').value;S.lastCur=cur;S.expenses.push({id:uid(),cardId:cid,amount:amt,cur,date:$('#f-date').value||today(),time:$('#f-time').value||'',note:$('#f-note').value.trim(),settled:false});S.last=cid;save();close();render();toast('已記錄 '+(cur==='JPY'?jp(amt):money(amt)))}
+  else if(a==='savecard'){const name=$('#c-name').value.trim(),lim=num($('#c-limit').value);if(!name)return toast('請輸入名稱');if(!(lim>=0))return toast('請輸入額度上限');
+    let url=$('#c-url').value.trim();if(url&&!/^https?:\/\//i.test(url))url='https://'+url;if(id){const c=S.cards.find(x=>x.id===id);c.name=name;c.limit=lim;c.url=url}else S.cards.push({id:uid(),name,limit:lim,url});save();close();render()}
+  else if(a==='cardrm')confirmBox('確定刪除這張卡與全部消費紀錄？','cardrm2',id,'刪除');
+  else if(a==='cardrm2'){S.cards=S.cards.filter(c=>c.id!==id);S.expenses=S.expenses.filter(e=>e.cardId!==id);save();close();render()}
+  else if(a==='settle'){const n=S.expenses.filter(e=>e.cardId===id&&!e.settled).length;if(!n)return toast('這張卡沒有未結算的消費');confirmBox('結算「'+S.cards.find(c=>c.id===id).name+'」？已用金額歸零，紀錄會保留。','settle2',id,'結算')}
+  else if(a==='settle2'){undoIds=S.expenses.filter(e=>e.cardId===id&&!e.settled).map(e=>e.id);S.expenses.forEach(e=>{if(undoIds.includes(e.id))e.settled=true});save();close();render();toast('已結算',true)}
+  else if(a==='undo'){if(undoIds){S.expenses.forEach(e=>{if(undoIds.includes(e.id))e.settled=false});undoIds=null;save();render();toast('已復原')}}
+  else if(a==='del'){S.expenses=S.expenses.filter(e=>e.id!==id);save();render();toast('已刪除')}
+  else if(a==='copy'){const b=$('#d-box');b.select();try{await navigator.clipboard.writeText(b.value);toast('已複製備份')}catch(e){document.execCommand&&document.execCommand('copy');toast('請長按選取後複製')}}
+  else if(a==='import'){try{const d=JSON.parse($('#d-in').value);if(!d||!Array.isArray(d.cards)||!Array.isArray(d.expenses))throw 0;S={cards:d.cards,expenses:d.expenses,last:d.last||null,lastCur:d.lastCur,title:d.title,rate:d.rate>0?d.rate:0.2};save();close();render();toast('已還原')}catch(e){toast('備份格式不正確')}}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')close();
+  if(e.key==='Enter'&&e.target.id==='f-amt')(document.querySelector('[data-act=saveexp]')||document.querySelector('[data-act=saveedit]')).click();
+  if(e.key==='n'&&!$('#layer').innerHTML&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();addForm()}
+});
+render();
+</script>
+</body>
+</html>
